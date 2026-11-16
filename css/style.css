@@ -1,0 +1,169 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f7f1f5;
+    color: #332a30;
+}
+
+header {
+    background-color: #493645;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header p {
+    margin-bottom: 0;
+}
+
+main {
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.seccion {
+    background-color: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+input,
+select {
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #c9b9c3;
+    border-radius: 5px;
+}
+
+#buscador {
+    width: 100%;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.apto {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.contenedor-clases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.clase {
+    background-color: #f8e8f0;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.clase h3 {
+    margin-top: 0;
+}
+
+.sin-cupos {
+    color: #a53e4d;
+    font-weight: bold;
+}
+
+.btn-reservar {
+    background-color: #5e9f77;
+    color: white;
+}
+
+.btn-reservar:disabled {
+    background-color: #aaaaaa;
+    cursor: not-allowed;
+}
+
+.reserva {
+    background-color: #eee5eb;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+.acciones-reserva {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-mostrar-cambio {
+    background-color: #725b9c;
+    color: white;
+}
+
+.btn-cancelar {
+    background-color: #bd5665;
+    color: white;
+}
+
+.opciones-cambio {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #d2c4cc;
+}
+
+.opciones-cambio label {
+    font-weight: bold;
+}
+
+.btn-cambiar {
+    background-color: #5e9f77;
+    color: white;
+}
+
+.btn-cambiar:disabled {
+    background-color: #aaaaaa;
+    cursor: not-allowed;
+}
+
+.mensaje {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    min-height: 20px;
+}
+
+.mensaje.exito {
+    background-color: #d8f0df;
+    color: #245b35;
+}
+
+.mensaje.error {
+    background-color: #f6d6d6;
+    color: #8e3542;
+}

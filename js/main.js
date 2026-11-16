@@ -31,15 +31,15 @@ class Clase {
 
 // INSTANCIAS
 
-const bodyCombat = new Clase(1, "BodyCombat", "18:00", 20, "Agustina");
+const bodyCombat = new Clase(1, "BodyCombat", "18:00", 20, "Agus");
 const bodyPump = new Clase(2, "BodyPump", "19:00", 15, "Leo");
 const funcional = new Clase(3, "Funcional", "20:00", 10, "Paula");
 const spinning = new Clase(4, "Spinning", "17:00", 12, "Christian");
 const yoga = new Clase(5, "Yoga", "16:00", 18, "Karina");
-const personalizada = new Clase(6, "Personalizada", "21:00", 1, "Fabricio");
+const personalizada = new Clase(6, "Personalizada", "21:00", 1, "Agus");
 
 
-// ARRAY DE OBJETOS
+// ARRAYS
 
 let clasesDisponibles = [
     bodyCombat,
@@ -53,350 +53,605 @@ let clasesDisponibles = [
 let misClases = [];
 
 
-// ELEGIR UNA CLASE
+// ELEMENTOS DEL DOM
 
-function elegirClase(mensaje) {
-    let opcion = parseInt(prompt(
-        mensaje +
-        " 1. BodyCombat 2. BodyPump 3. Funcional 4. Spinning 5. Yoga 6. Personalizada"
-    ));
+const contenedorClases =
+    document.getElementById("contenedor-clases");
 
-    while (
-        opcion !== 1 &&
-        opcion !== 2 &&
-        opcion !== 3 &&
-        opcion !== 4 &&
-        opcion !== 5 &&
-        opcion !== 6
-    ) {
-        opcion = parseInt(
-            prompt("Opción incorrecta. Elegí del 1 al 6")
+const contenedorReservas =
+    document.getElementById("contenedor-reservas");
+
+const buscador =
+    document.getElementById("buscador");
+
+const mensaje =
+    document.getElementById("mensaje");
+
+const formularioReserva =
+    document.getElementById("form-reserva");
+
+const selectReserva =
+    document.getElementById("clase-reserva");
+
+const aptoMedico =
+    document.getElementById("apto-medico");
+
+const botonReservar =
+    document.getElementById("btn-reservar");
+
+
+// MOSTRAR MENSAJES
+
+function mostrarMensaje(texto, tipo) {
+
+    mensaje.textContent = texto;
+
+    mensaje.className =
+        "mensaje " + tipo;
+}
+
+
+// RENDERIZAR CLASES
+
+function renderizarClases(lista) {
+
+    contenedorClases.innerHTML = "";
+
+    if (lista.length === 0) {
+
+        contenedorClases.innerHTML =
+            "<p>No se encontraron clases.</p>";
+
+        return;
+    }
+
+
+    for (let clase of lista) {
+
+        let estadoCupo;
+
+        if (clase.cupos > 0) {
+
+            estadoCupo =
+                clase.cupos +
+                " cupos disponibles";
+
+        } else {
+
+            estadoCupo =
+                "Sin cupos";
+        }
+
+
+        contenedorClases.innerHTML += `
+            <div class="clase">
+
+                <h3>${clase.nombre}</h3>
+
+                <p>
+                    Horario: ${clase.horario}
+                </p>
+
+                <p>
+                    Profe: ${clase.profe}
+                </p>
+
+                <p class="${clase.cupos === 0 ? "sin-cupos" : ""}">
+                    ${estadoCupo}
+                </p>
+
+            </div>
+        `;
+    }
+}
+
+
+// RENDERIZAR SELECT DE RESERVA
+
+function renderizarSelectReserva() {
+
+    selectReserva.innerHTML = "";
+
+    let clasesConCupo =
+        clasesDisponibles.filter(
+            clase =>
+                clase.cupos > 0 &&
+                !misClases.includes(clase)
+        );
+
+
+    if (clasesConCupo.length === 0) {
+
+        selectReserva.innerHTML = `
+            <option value="">
+                No hay clases disponibles
+            </option>
+        `;
+
+        botonReservar.disabled = true;
+
+        return;
+    }
+
+
+    botonReservar.disabled = false;
+
+
+    let opciones = clasesConCupo.map(
+        clase =>
+            `<option value="${clase.id}">
+                ${clase.nombre}
+            </option>`
+    );
+
+
+    for (let opcion of opciones) {
+
+        selectReserva.innerHTML += opcion;
+    }
+}
+
+
+// FORMULARIO DE RESERVA
+
+formularioReserva.addEventListener(
+    "submit",
+    function (event) {
+
+        event.preventDefault();
+
+
+        if (aptoMedico.checked === false) {
+
+            mostrarMensaje(
+                "Necesitás tener el apto médico al día para reservar.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        let idClase =
+            parseInt(selectReserva.value);
+
+
+        let clase =
+            clasesDisponibles.find(
+                clase =>
+                    clase.id === idClase
+            );
+
+
+        if (!clase) {
+
+            mostrarMensaje(
+                "No hay una clase disponible para reservar.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        if (misClases.includes(clase)) {
+
+            mostrarMensaje(
+                "Ya estás anotado a " +
+                clase.nombre,
+                "error"
+            );
+
+            return;
+        }
+
+
+        if (clase.reservarCupo()) {
+
+            misClases.push(clase);
+
+
+            mostrarMensaje(
+                "Te anotaste correctamente a " +
+                clase.nombre,
+                "exito"
+            );
+
+
+            aptoMedico.checked = false;
+
+
+            aplicarFiltro();
+
+            renderizarReservas();
+
+            renderizarSelectReserva();
+
+        } else {
+
+            mostrarMensaje(
+                "No quedan cupos para " +
+                clase.nombre,
+                "error"
+            );
+        }
+    }
+);
+
+
+// RENDERIZAR RESERVAS
+
+function renderizarReservas() {
+
+    contenedorReservas.innerHTML = "";
+
+
+    if (misClases.length === 0) {
+
+        contenedorReservas.innerHTML =
+            "<p>Todavía no tenés reservas.</p>";
+
+        return;
+    }
+
+
+    for (let clase of misClases) {
+
+        let clasesParaCambio =
+            clasesDisponibles.filter(
+                claseNueva =>
+                    claseNueva.id !== clase.id &&
+                    claseNueva.cupos > 0 &&
+                    !misClases.includes(claseNueva)
+            );
+
+
+        let opciones =
+            clasesParaCambio.map(
+                claseNueva =>
+                    `<option value="${claseNueva.id}">
+                        ${claseNueva.nombre}
+                    </option>`
+            );
+
+
+        let opcionesCambio = "";
+
+
+        for (let opcion of opciones) {
+
+            opcionesCambio =
+                opcionesCambio +
+                opcion;
+        }
+
+
+        if (clasesParaCambio.length === 0) {
+
+            opcionesCambio = `
+                <option value="">
+                    No hay otras clases disponibles
+                </option>
+            `;
+        }
+
+
+        contenedorReservas.innerHTML += `
+            <div class="reserva">
+
+                <h3>${clase.nombre}</h3>
+
+                <p>
+                    Horario: ${clase.horario}
+                </p>
+
+                <p>
+                    Profe: ${clase.profe}
+                </p>
+
+
+                <div class="acciones-reserva">
+
+                    <button
+                        class="btn-mostrar-cambio"
+                        value="${clase.id}"
+                    >
+                        Cambiar reserva
+                    </button>
+
+                    <button
+                        class="btn-cancelar"
+                        value="${clase.id}"
+                    >
+                        Cancelar
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="opciones-cambio-${clase.id}"
+                    class="opciones-cambio"
+                >
+
+                    <label>
+                        Cambiar por:
+                    </label>
+
+                    <select id="cambio-${clase.id}">
+                        ${opcionesCambio}
+                    </select>
+
+                    <button
+                        class="btn-cambiar"
+                        value="${clase.id}"
+                        ${clasesParaCambio.length === 0 ? "disabled" : ""}
+                    >
+                        Confirmar cambio
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+    }
+
+
+    // MOSTRAR OPCIONES PARA CAMBIAR
+
+    const botonesMostrarCambio =
+        document.querySelectorAll(
+            ".btn-mostrar-cambio"
+        );
+
+
+    for (let boton of botonesMostrarCambio) {
+
+        boton.addEventListener(
+            "click",
+            function () {
+
+                let id =
+                    boton.value;
+
+
+                let opcionesCambio =
+                    document.getElementById(
+                        "opciones-cambio-" + id
+                    );
+
+
+                opcionesCambio.style.display =
+                    "flex";
+            }
         );
     }
 
-    return opcion;
+
+    // CONFIRMAR CAMBIO
+
+    const botonesCambiar =
+        document.querySelectorAll(
+            ".btn-cambiar"
+        );
+
+
+    for (let boton of botonesCambiar) {
+
+        boton.addEventListener(
+            "click",
+            function () {
+
+                let idClaseActual =
+                    parseInt(boton.value);
+
+
+                cambiarReserva(
+                    idClaseActual
+                );
+            }
+        );
+    }
+
+
+    // CANCELAR RESERVA
+
+    const botonesCancelar =
+        document.querySelectorAll(
+            ".btn-cancelar"
+        );
+
+
+    for (let boton of botonesCancelar) {
+
+        boton.addEventListener(
+            "click",
+            function () {
+
+                let id =
+                    parseInt(boton.value);
+
+
+                cancelarReserva(id);
+            }
+        );
+    }
 }
 
 
-// FIND: BUSCAR CLASE POR ID
+// CAMBIAR UNA RESERVA
 
-function buscarClase(id) {
-    return clasesDisponibles.find(
-        clase => clase.id === id
+function cambiarReserva(idClaseActual) {
+
+    let claseActual =
+        misClases.find(
+            clase =>
+                clase.id === idClaseActual
+        );
+
+
+    let selectCambio =
+        document.getElementById(
+            "cambio-" + idClaseActual
+        );
+
+
+    let idClaseNueva =
+        parseInt(selectCambio.value);
+
+
+    let claseNueva =
+        clasesDisponibles.find(
+            clase =>
+                clase.id === idClaseNueva
+        );
+
+
+    if (!claseNueva) {
+
+        mostrarMensaje(
+            "No hay otra clase disponible para realizar el cambio.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (misClases.includes(claseNueva)) {
+
+        mostrarMensaje(
+            "Ya estás anotado a " +
+            claseNueva.nombre,
+            "error"
+        );
+
+        return;
+    }
+
+
+    if (claseNueva.reservarCupo()) {
+
+        let posicion =
+            misClases.indexOf(
+                claseActual
+            );
+
+
+        claseActual.liberarCupo();
+
+
+        misClases.splice(
+            posicion,
+            1,
+            claseNueva
+        );
+
+
+        mostrarMensaje(
+            "Cambiaste " +
+            claseActual.nombre +
+            " por " +
+            claseNueva.nombre,
+            "exito"
+        );
+
+
+        aplicarFiltro();
+
+        renderizarReservas();
+
+        renderizarSelectReserva();
+
+    } else {
+
+        mostrarMensaje(
+            "No quedan cupos para " +
+            claseNueva.nombre,
+            "error"
+        );
+    }
+}
+
+
+// CANCELAR RESERVA
+
+function cancelarReserva(id) {
+
+    let clase =
+        misClases.find(
+            clase =>
+                clase.id === id
+        );
+
+
+    let posicion =
+        misClases.indexOf(
+            clase
+        );
+
+
+    clase.liberarCupo();
+
+
+    misClases.splice(
+        posicion,
+        1
+    );
+
+
+    mostrarMensaje(
+        "Cancelaste tu reserva de " +
+        clase.nombre,
+        "exito"
+    );
+
+
+    aplicarFiltro();
+
+    renderizarReservas();
+
+    renderizarSelectReserva();
+}
+
+
+// BUSCADOR
+
+function aplicarFiltro() {
+
+    let texto =
+        buscador.value.toLowerCase();
+
+
+    let clasesFiltradas =
+        clasesDisponibles.filter(
+            clase =>
+                clase.nombre
+                    .toLowerCase()
+                    .includes(texto)
+        );
+
+
+    renderizarClases(
+        clasesFiltradas
     );
 }
 
 
-// MAP: TRANSFORMAR OBJETOS EN TEXTO
+// EVENTO DE TECLADO
 
-function mostrarClases(lista, titulo) {
-
-    let clasesFormateadas = lista.map(
-        clase =>
-            "- " +
-            clase.nombre +
-            " (" +
-            clase.horario +
-            " - Profe: " +
-            clase.profe +
-            " - Cupos: " +
-            clase.cupos +
-            ")"
-    );
-
-    let mensaje = titulo + ":\n";
-
-    for (let clase of clasesFormateadas) {
-        mensaje = mensaje + clase + "\n";
-    }
-
-    alert(mensaje);
-    console.log(clasesFormateadas);
-}
-
-
-// PROGRAMA PRINCIPAL
-
-let socio = prompt(
-    "¡Bienvenido a " + app + "! Ingresá tu nombre"
+buscador.addEventListener(
+    "keyup",
+    aplicarFiltro
 );
 
-console.log(
-    socio + " ingresó a " + app
+
+// PRIMER RENDERIZADO
+
+renderizarClases(
+    clasesDisponibles
 );
 
-let opcionMenu = 0;
+renderizarSelectReserva();
 
-
-// MENU PRINCIPAL
-
-while (opcionMenu !== 6) {
-
-    opcionMenu = parseInt(prompt(
-        "¿Qué querés hacer? " +
-        "1. Ver clases disponibles " +
-        "2. Anotarme a una clase " +
-        "3. Ver mis clases " +
-        "4. Cambiar una reserva " +
-        "5. Cancelar mi última reserva " +
-        "6. Salir"
-    ));
-
-
-    switch (opcionMenu) {
-
-        // VER CLASES DISPONIBLES
-        // FILTER: SOLO MUESTRA LAS QUE TIENEN CUPO
-
-        case 1:
-
-            let clasesConCupo = clasesDisponibles.filter(
-                clase => clase.cupos > 0
-            );
-
-            mostrarClases(
-                clasesConCupo,
-                "Clases disponibles"
-            );
-
-            console.log(
-                "Clases con cupo:",
-                clasesConCupo
-            );
-
-            break;
-
-
-        // ANOTARSE A UNA CLASE
-
-        case 2:
-
-            let opcionClase = elegirClase(
-                "¿A qué clase querés anotarte?"
-            );
-
-            // FIND
-            let clase = buscarClase(opcionClase);
-
-            console.log(
-                "Clase seleccionada:",
-                clase
-            );
-
-            let aptoMedico = prompt(
-                "¿Tenés el apto médico al día? si/no"
-            );
-
-            if (aptoMedico !== "si") {
-
-                alert(
-                    "No podés inscribirte. Necesitás el apto médico al día."
-                );
-
-            } else if (misClases.includes(clase)) {
-
-                alert(
-                    "Ya estás anotado a " +
-                    clase.nombre
-                );
-
-            } else if (clase.reservarCupo()) {
-
-                misClases.push(clase);
-
-                alert(
-                    "Te anotaste correctamente a " +
-                    clase.nombre
-                );
-
-                console.log(
-                    clase.nombre +
-                    " - Cupos restantes: " +
-                    clase.cupos
-                );
-
-            } else {
-
-                alert(
-                    "No quedan cupos para " +
-                    clase.nombre
-                );
-            }
-
-            break;
-
-
-        // VER MIS CLASES
-
-        case 3:
-
-            if (misClases.length === 0) {
-
-                alert(
-                    "Todavía no estás anotado a ninguna clase"
-                );
-
-            } else {
-
-                mostrarClases(
-                    misClases,
-                    "Tus clases"
-                );
-            }
-
-            break;
-
-
-        // CAMBIAR UNA RESERVA
-
-        case 4:
-
-            if (misClases.length === 0) {
-
-                alert(
-                    "No tenés reservas para modificar"
-                );
-
-                break;
-            }
-
-            mostrarClases(
-                misClases,
-                "Tus reservas actuales"
-            );
-
-            let opcionActual = elegirClase(
-                "¿Qué reserva querés cambiar?"
-            );
-
-            // FIND
-            let claseActual = buscarClase(
-                opcionActual
-            );
-
-            if (!misClases.includes(claseActual)) {
-
-                alert(
-                    "No tenés una reserva de " +
-                    claseActual.nombre
-                );
-
-                break;
-            }
-
-            let opcionNueva = elegirClase(
-                "¿Por qué clase querés cambiar " +
-                claseActual.nombre +
-                "?"
-            );
-
-            // FIND
-            let claseNueva = buscarClase(
-                opcionNueva
-            );
-
-
-            if (claseNueva === claseActual) {
-
-                alert(
-                    "Elegí una clase diferente."
-                );
-
-            } else if (misClases.includes(claseNueva)) {
-
-                alert(
-                    "Ya estás anotado a " +
-                    claseNueva.nombre
-                );
-
-            } else if (claseNueva.reservarCupo()) {
-
-                let posicion = misClases.indexOf(
-                    claseActual
-                );
-
-                claseActual.liberarCupo();
-
-                misClases.splice(
-                    posicion,
-                    1,
-                    claseNueva
-                );
-
-                alert(
-                    "Cambiaste " +
-                    claseActual.nombre +
-                    " por " +
-                    claseNueva.nombre
-                );
-
-                console.log(
-                    "Nueva reserva:",
-                    claseNueva
-                );
-
-            } else {
-
-                alert(
-                    "No quedan cupos para " +
-                    claseNueva.nombre
-                );
-            }
-
-            break;
-
-
-        // CANCELAR ULTIMA RESERVA
-
-        case 5:
-
-            if (misClases.length === 0) {
-
-                alert(
-                    "No tenés reservas para cancelar"
-                );
-
-            } else {
-
-                let claseCancelada = misClases.pop();
-
-                claseCancelada.liberarCupo();
-
-                alert(
-                    "Cancelaste tu reserva de " +
-                    claseCancelada.nombre
-                );
-
-                console.log(
-                    "Reserva cancelada:",
-                    claseCancelada
-                );
-            }
-
-            break;
-
-
-        // SALIR
-
-        case 6:
-
-            alert(
-                "¡Hasta pronto, " +
-                socio +
-                "!"
-            );
-
-            console.log(
-                socio + " salió de " + app
-            );
-
-            break;
-
-
-        default:
-
-            alert(
-                "Opción incorrecta. Elegí del 1 al 6"
-            );
-    }
-}
+renderizarReservas();

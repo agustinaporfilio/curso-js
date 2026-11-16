@@ -1,12 +1,112 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Gym Manager</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+
     <script src="./js/main.js" defer></script>
 </head>
+
 <body>
-    <h1>Gym Manager</h1>
-    <p>Sistema de inscripción a clases</p>
+
+    <header>
+        <h1>Gym Manager</h1>
+        <p>Gestioná tus clases y reservas</p>
+    </header>
+
+    <main>
+
+        <!-- MENSAJES -->
+
+        <div id="mensaje" class="mensaje"></div>
+
+
+        <!-- BUSCADOR -->
+
+        <section class="seccion">
+
+            <h2>Buscar clase</h2>
+
+            <input
+                type="text"
+                id="buscador"
+                placeholder="Ej: BodyCombat"
+            >
+
+        </section>
+
+
+        <!-- CLASES DISPONIBLES -->
+
+        <section class="seccion">
+
+            <h2>Clases disponibles</h2>
+
+            <div
+                id="contenedor-clases"
+                class="contenedor-clases"
+            ></div>
+
+        </section>
+
+
+        <!-- FORMULARIO DE RESERVA -->
+
+        <section class="seccion">
+
+            <h2>Hacer una reserva</h2>
+
+            <form id="form-reserva">
+
+                <label for="clase-reserva">
+                    Elegí una clase:
+                </label>
+
+                <select id="clase-reserva"></select>
+
+
+                <label class="apto">
+
+                    <input
+                        type="checkbox"
+                        id="apto-medico"
+                    >
+
+                    Tengo el apto médico al día
+
+                </label>
+
+
+                <button
+                    type="submit"
+                    id="btn-reservar"
+                    class="btn-reservar"
+                >
+                    Reservar
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- MIS RESERVAS -->
+
+        <section class="seccion">
+
+            <h2>Mis reservas</h2>
+
+            <div id="contenedor-reservas"></div>
+
+        </section>
+
+    </main>
+
 </body>
+
 </html>
