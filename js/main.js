@@ -29,7 +29,7 @@ class Clase {
 }
 
 
-// INSTANCIAS
+// CLASES INICIALES
 
 const bodyCombat = new Clase(1, "BodyCombat", "18:00", 20, "Agus");
 const bodyPump = new Clase(2, "BodyPump", "19:00", 15, "Leo");
@@ -38,10 +38,7 @@ const spinning = new Clase(4, "Spinning", "17:00", 12, "Christian");
 const yoga = new Clase(5, "Yoga", "16:00", 18, "Karina");
 const personalizada = new Clase(6, "Personalizada", "21:00", 1, "Agus");
 
-
-// ARRAYS
-
-let clasesDisponibles = [
+const clasesIniciales = [
     bodyCombat,
     bodyPump,
     funcional,
@@ -50,7 +47,37 @@ let clasesDisponibles = [
     personalizada
 ];
 
-let misClases = [];
+
+// LOCAL STORAGE
+
+const clasesGuardadas =
+    JSON.parse(localStorage.getItem("clasesDisponibles"))
+    ?? clasesIniciales;
+
+
+// DESTRUCTURING
+
+let clasesDisponibles = clasesGuardadas.map(
+    ({ id, nombre, horario, cupos, profe }) =>
+        new Clase(id, nombre, horario, cupos, profe)
+);
+
+
+const reservasGuardadas =
+    JSON.parse(localStorage.getItem("misClases"))
+    ?? [];
+
+
+let misClases = reservasGuardadas.map(
+    reserva =>
+        clasesDisponibles.find(
+            clase => clase.id === reserva.id
+        )
+);
+
+misClases = misClases.filter(
+    clase => clase !== undefined
+);
 
 
 // ELEMENTOS DEL DOM
@@ -80,14 +107,26 @@ const botonReservar =
     document.getElementById("btn-reservar");
 
 
+// GUARDAR ESTADO
+
+function guardarEstado() {
+    localStorage.setItem(
+        "clasesDisponibles",
+        JSON.stringify(clasesDisponibles)
+    );
+
+    localStorage.setItem(
+        "misClases",
+        JSON.stringify(misClases)
+    );
+}
+
+
 // MOSTRAR MENSAJES
 
 function mostrarMensaje(texto, tipo) {
-
     mensaje.textContent = texto;
-
-    mensaje.className =
-        "mensaje " + tipo;
+    mensaje.className = "mensaje " + tipo;
 }
 
 
@@ -98,7 +137,6 @@ function renderizarClases(lista) {
     contenedorClases.innerHTML = "";
 
     if (lista.length === 0) {
-
         contenedorClases.innerHTML =
             "<p>No se encontraron clases.</p>";
 
@@ -108,35 +146,36 @@ function renderizarClases(lista) {
 
     for (let clase of lista) {
 
-        let estadoCupo;
+        const {
+            nombre,
+            horario,
+            cupos,
+            profe
+        } = clase;
 
-        if (clase.cupos > 0) {
 
-            estadoCupo =
-                clase.cupos +
-                " cupos disponibles";
+        // OPERADOR TERNARIO
 
-        } else {
-
-            estadoCupo =
-                "Sin cupos";
-        }
+        let estadoCupo =
+            cupos > 0
+                ? cupos + " cupos disponibles"
+                : "Sin cupos";
 
 
         contenedorClases.innerHTML += `
             <div class="clase">
 
-                <h3>${clase.nombre}</h3>
+                <h3>${nombre}</h3>
 
                 <p>
-                    Horario: ${clase.horario}
+                    Horario: ${horario}
                 </p>
 
                 <p>
-                    Profe: ${clase.profe}
+                    Profe: ${profe}
                 </p>
 
-                <p class="${clase.cupos === 0 ? "sin-cupos" : ""}">
+                <p class="${cupos === 0 ? "sin-cupos" : ""}">
                     ${estadoCupo}
                 </p>
 
@@ -186,7 +225,6 @@ function renderizarSelectReserva() {
 
 
     for (let opcion of opciones) {
-
         selectReserva.innerHTML += opcion;
     }
 }
@@ -249,6 +287,11 @@ formularioReserva.addEventListener(
         if (clase.reservarCupo()) {
 
             misClases.push(clase);
+
+
+            // GUARDAMOS LOS CAMBIOS
+
+            guardarEstado();
 
 
             mostrarMensaje(
@@ -319,7 +362,6 @@ function renderizarReservas() {
 
 
         for (let opcion of opciones) {
-
             opcionesCambio =
                 opcionesCambio +
                 opcion;
@@ -445,7 +487,6 @@ function renderizarReservas() {
                 let idClaseActual =
                     parseInt(boton.value);
 
-
                 cambiarReserva(
                     idClaseActual
                 );
@@ -470,7 +511,6 @@ function renderizarReservas() {
 
                 let id =
                     parseInt(boton.value);
-
 
                 cancelarReserva(id);
             }
@@ -548,6 +588,11 @@ function cambiarReserva(idClaseActual) {
         );
 
 
+        // ACTUALIZAMOS LOCAL STORAGE
+
+        guardarEstado();
+
+
         mostrarMensaje(
             "Cambiaste " +
             claseActual.nombre +
@@ -598,6 +643,11 @@ function cancelarReserva(id) {
         posicion,
         1
     );
+
+
+    // BORRAMOS LA RESERVA TAMBIÉN DEL STORAGE
+
+    guardarEstado();
 
 
     mostrarMensaje(
