@@ -1,19 +1,23 @@
 # Gym Manager
 
-Gym Manager es un simulador de gestión de clases de gimnasio desarrollado en JavaScript.
+Gym Manager es un simulador de gestión de clases de gimnasio desarrollado con HTML, CSS y JavaScript.
 
-El proyecto permite consultar clases disponibles, realizar reservas, modificar una reserva y cancelar una clase. También administra los cupos disponibles de cada actividad.
+El proyecto permite consultar clases disponibles, realizar reservas, modificar una reserva y cancelarla mediante una interfaz completamente dinámica construida con DOM.
 
 ## Funcionalidades
 
 El simulador permite:
 
 - Ver las clases disponibles.
-- Anotarse a una clase.
-- Ver las clases reservadas.
-- Cambiar una reserva.
-- Cancelar la última reserva.
-- Consultar los cupos disponibles de cada clase.
+- Buscar clases en tiempo real.
+- Reservar una clase.
+- Validar el apto médico antes de realizar una reserva.
+- Ver las reservas realizadas.
+- Cambiar una reserva por otra clase.
+- Cancelar una reserva.
+- Visualizar los cupos disponibles de cada clase.
+- Recibir mensajes visuales de éxito o error.
+- Mostrar automáticamente cuando una clase se queda sin cupos.
 
 ## Clases disponibles
 
@@ -26,11 +30,17 @@ Actualmente el sistema incluye:
 - Yoga
 - Personalizada
 
-Cada clase contiene información sobre su nombre, horario, profesor y cantidad de cupos disponibles.
+Cada clase contiene información sobre:
+
+- Nombre.
+- Horario.
+- Profesor.
+- Cantidad de cupos disponibles.
 
 ## Tecnologías utilizadas
 
 - HTML
+- CSS
 - JavaScript
 
 ## Conceptos utilizados
@@ -39,27 +49,49 @@ Durante el desarrollo se aplicaron distintos conceptos de JavaScript, entre ello
 
 - Variables y constantes.
 - Condicionales.
-- `switch`.
-- Ciclos `while` y `for...of`.
 - Funciones.
 - Arrays.
 - Clases y objetos.
 - Métodos de arrays.
 - Funciones de orden superior.
+- Manipulación del DOM.
+- Eventos.
+- Renderizado dinámico.
+- Template strings.
 
-También se utilizaron los métodos:
+También se utilizan métodos como:
 
 - `find()` para buscar clases por id.
-- `filter()` para mostrar únicamente las clases con cupos disponibles.
-- `map()` para transformar la información de las clases y mostrarla de forma más clara.
+- `filter()` para filtrar clases según distintas condiciones.
+- `map()` para transformar información del array.
+- `includes()` para validar reservas existentes.
+- `indexOf()` para localizar una reserva.
+- `splice()` para modificar el array de reservas.
+
+## DOM y eventos
+
+La interfaz se genera y actualiza dinámicamente mediante JavaScript.
+
+Se utilizan eventos para:
+
+- Reservar una clase.
+- Cambiar una reserva.
+- Cancelar una reserva.
+- Buscar clases mientras el usuario escribe.
+- Validar y enviar el formulario de reserva.
+
+Toda la interacción se realiza directamente desde la página, sin utilizar `prompt`, `alert` ni `console.log`.
 
 ## Estructura del proyecto
 
 ```text
-curso-javascript/
+CURSO-JAVASCRIPT/
 │
 ├── index.html
 ├── README.md
+│
+├── css/
+│   └── style.css
 │
 └── js/
     └── main.js
@@ -69,7 +101,10 @@ curso-javascript/
 
 1. Descargar o clonar el repositorio.
 2. Abrir la carpeta del proyecto en Visual Studio Code.
-3. Abrir el archivo `index.html` en el navegador.
-4. También se puede ejecutar utilizando Live Server.
-5. Seguir las opciones que aparecen mediante `prompt` y `alert`.
-6. Abrir la consola del navegador para visualizar información adicional mediante `console.log`.
+3. Abrir `index.html` utilizando Live Server o directamente desde el navegador.
+4. Interactuar con las clases y reservas desde la interfaz.
+
+No es necesario recargar la página para actualizar las reservas, los cupos o los resultados del buscador.
+
+Cada clase contiene información sobre su nombre, horario, profesor y cantidad de cupos disponibles.
+
