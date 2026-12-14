@@ -151,11 +151,21 @@ button {
     cursor: not-allowed;
 }
 
-.mensaje {
+
+/* MENSAJES */
+
+.mensaje,
+.recordatorio,
+.estado-carga {
     padding: 15px;
     margin-bottom: 20px;
     border-radius: 8px;
-    min-height: 20px;
+}
+
+.mensaje:empty,
+.recordatorio:empty,
+.estado-carga:empty {
+    display: none;
 }
 
 .mensaje.exito {
@@ -166,4 +176,14 @@ button {
 .mensaje.error {
     background-color: #f6d6d6;
     color: #8e3542;
+}
+
+.recordatorio {
+    background-color: #fff1c9;
+    color: #69531b;
+}
+
+.estado-carga {
+    background-color: #e5e0f1;
+    color: #493645;
 }
